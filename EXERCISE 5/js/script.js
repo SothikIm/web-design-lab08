@@ -5,44 +5,63 @@ const description = document.getElementById("description");
 const priority = document.getElementById("priority");
 const container = document.querySelector(".container");
 const viewPriority = document.getElementById("viewPriority");
+const viewNormalTask = document.getElementById("viewNormalTask");
+viewNormalTask.addEventListener("click", displayNormal);
+const viewAllTasks = document.getElementById("viewAllTasks");
+viewAllTasks.addEventListener("click", displayAllTasks);
 
 function addItem() {
   // 1- Create a new task 
+  const task = {};
   // TODO
-  const item = document.createElement("div");
-  item.classList.add("item");
   //  2- Set the description from the text field
   // TODO
-  item.textContent = description.value;
-
+  task.description = description.value;
   // 3- Set the priority from select field
   // TODO
-  if(priority.value === "High"){
-    item.style.backgroundColor = "red";
-  }else{
-    item.style.backgroundColor = "grey";
-  }
+  task.priority = priority.value === "High" ? 1 : 0;
+  
 
   // 4- Add the new object to the array
   // TODO
-  tasks.push(item);
-
-  container.appendChild(item);
-  
+  tasks.push(task);
+  console.log(tasks);
+  displayTask(Array(task));
 }
 
 function displayPriority(){
-  if(tasks.length === 0){
-    const result = document.createElement("p");
-    result.textContent = "No tasks added";
-    container.appendChild(result);
-    return;
+  container.querySelectorAll(".item").forEach(item => item.remove());
+  const priorityTasks = tasks.filter(task => task.priority === 1);
+  displayTask(priorityTasks);
+}
+
+function displayNormal(){
+  container.querySelectorAll(".item").forEach(item => item.remove());
+  const normalTasks = tasks.filter(task => task.priority === 0);
+  displayTask(normalTasks);
+}
+
+function displayAllTasks(){
+  container.querySelectorAll(".item").forEach(item => item.remove());
+  displayTask(tasks);
+}
+
+function displayTask(tasks){
+  if(container.querySelector("p")){
+    container.querySelector("p").remove();
   }
+  
   tasks.forEach(task => {
-    if(task.style.backgroundColor != "red"){
-      task.style.display = "none";
+    const item = document.createElement("div");
+    item.classList.add("item");
+    item.textContent = task.description;
+    if(task.priority === 1){
+      item.style.backgroundColor = "red";
+    }else{
+      item.style.backgroundColor = "grey";
     }
-  });
+    container.appendChild(item);
+  })
 }
 
 // ----------------------------------------------------------------------------
@@ -55,4 +74,4 @@ let tasks = [];
 let addButton = document.getElementById("addButton");
 addButton.addEventListener("click", addItem);
 
-viewPriority.addEventListener("click", "displayPriority");
+viewPriority.addEventListener("click", displayPriority);
